@@ -1,4 +1,3 @@
-
 from flask import (
     Flask, request, redirect, url_for,
     render_template, abort, Response, jsonify
@@ -11,6 +10,24 @@ import io
 app = Flask(__name__)
 DB = Path(__file__).with_name('words.db')
 STATUS = {0: '未習得', 1: '曖昧', 2: '習得'}
+
+POS = {
+    'noun': '名詞',
+    'verb': '動詞',
+    'adjective': '形容詞',
+    'adverb': '副詞',
+    'pronoun': '代名詞',
+    'preposition': '前置詞',
+    'conjunction': '接続詞',
+    'interjection': '間投詞',
+    'determiner': '限定詞',
+    'phrase': '熟語・フレーズ'
+}
+
+
+def normalize_pos(values):
+    values = {v.strip().lower() for v in values}
+    return ','.join(k for k in POS if k in values)
 
 
 def connect():
@@ -29,6 +46,7 @@ def init_db():
             example TEXT NOT NULL DEFAULT '',
             phonetic TEXT NOT NULL DEFAULT '',
             sentence TEXT NOT NULL DEFAULT '',
+            part_of_speech TEXT NOT NULL DEFAULT '',
             status INTEGER NOT NULL DEFAULT 0
                 CHECK(status IN (0,1,2))
         )''')
@@ -39,6 +57,13 @@ def init_db():
                 'PRAGMA table_info(words)'
             )
         }
+
+        # 既存DBへの品詞カラム追加
+        if 'part_of_speech' not in columns:
+            conn.execute('''
+                ALTER TABLE words
+                ADD COLUMN part_of_speech TEXT NOT NULL DEFAULT ''
+            ''')
 
         # 既存DBへの発音記号カラム追加
         if 'phonetic' not in columns:
@@ -78,10 +103,10 @@ def back(**kwargs):
         q=request.form.get('q', ''),
         status=request.form.get('filter', 'all'),
         list_id=request.form.get('list_filter', 'all'),
+        pos=request.form.get('pos_filter', 'all'),
         page=page,
         **kwargs
     ))
-
 
 
 @app.get('/')
@@ -89,6 +114,7 @@ def index():
     q = request.args.get('q', '').strip()
     status = request.args.get('status', 'all')
     list_id = request.args.get('list_id', 'all')
+    pos = request.args.get('pos', 'all')
 
     page = max(1, request.args.get('page', 1, type=int))
     per_page = 300
@@ -114,6 +140,17 @@ def index():
         params.append(int(list_id))
     else:
         list_id = 'all'
+
+    # 品詞による絞り込み
+    if pos in POS:
+        where += " AND instr(',' || part_of_speech || ',', ?) > 0"
+        params.append(',' + pos + ',')
+
+    elif pos == 'unset':
+        where += " AND part_of_speech = ''"
+
+    else:
+        pos = 'all'
 
     with connect() as conn:
 
@@ -172,6 +209,8 @@ def index():
         words=words,
         counts=counts,
         statuses=STATUS,
+        pos_options=POS,
+        selected_pos=pos,
         q=q,
         selected=status,
         lists=lists,
@@ -185,7 +224,6 @@ def index():
     )
 
 
-
 def fields():
     word = request.form.get('word', '').strip()
     meaning = request.form.get('meaning', '').strip()
@@ -193,10 +231,21 @@ def fields():
     phonetic = request.form.get('phonetic', '').strip()
     sentence = request.form.get('sentence', '').strip()
 
+    part_of_speech = normalize_pos(
+        request.form.getlist('part_of_speech')
+    )
+
     if not word or not meaning:
         abort(400, '単語と意味を入力してください。')
 
-    return word, meaning, example, phonetic, sentence
+    return (
+        word,
+        meaning,
+        example,
+        phonetic,
+        sentence,
+        part_of_speech
+    )
 
 
 def save_word_lists(conn, word_id):
@@ -240,9 +289,14 @@ def add():
 
         cursor = conn.execute(
             """INSERT INTO words(
-                   word, meaning, example, phonetic, sentence
+                   word,
+                   meaning,
+                   example,
+                   phonetic,
+                   sentence,
+                   part_of_speech
                )
-               VALUES (?, ?, ?, ?, ?)""",
+               VALUES (?, ?, ?, ?, ?, ?)""",
             data
         )
 
@@ -269,8 +323,12 @@ def edit(word_id):
 
         conn.execute(
             """UPDATE words
-               SET word=?, meaning=?, example=?,
-                   phonetic=?, sentence=?
+               SET word=?,
+                   meaning=?,
+                   example=?,
+                   phonetic=?,
+                   sentence=?,
+                   part_of_speech=?
                WHERE id=?""",
             (*data, word_id)
         )
@@ -429,6 +487,21 @@ def import_csv():
                     invalid += 1
                     continue
 
+                # 品詞の読み込み
+                raw_pos = (
+                    row.get('part_of_speech') or ''
+                ).split(',')
+
+                if any(
+                    v.strip().lower() not in POS
+                    for v in raw_pos
+                    if v.strip()
+                ):
+                    invalid += 1
+                    continue
+
+                part_of_speech = normalize_pos(raw_pos)
+
                 key = word.casefold()
 
                 if key in existing:
@@ -442,15 +515,17 @@ def import_csv():
                         example,
                         phonetic,
                         sentence,
+                        part_of_speech,
                         status
                     )
-                    VALUES (?, ?, ?, ?, ?, 0)
+                    VALUES (?, ?, ?, ?, ?, ?, 0)
                 ''', (
                     word,
                     meaning,
                     example,
                     phonetic,
-                    sentence
+                    sentence,
+                    part_of_speech
                 ))
 
                 save_word_lists(
@@ -484,7 +559,13 @@ def export_csv():
     list_id = request.args.get('list_id', 'all')
 
     sql = '''
-        SELECT word, phonetic, meaning, example, sentence
+        SELECT
+            word,
+            phonetic,
+            meaning,
+            example,
+            sentence,
+            part_of_speech
         FROM words
     '''
 
@@ -515,7 +596,8 @@ def export_csv():
         'phonetic',
         'meaning',
         'example',
-        'sentence'
+        'sentence',
+        'part_of_speech'
     ])
 
     for row in rows:
@@ -524,7 +606,8 @@ def export_csv():
             row['phonetic'],
             row['meaning'],
             row['example'],
-            row['sentence']
+            row['sentence'],
+            row['part_of_speech']
         ])
 
     # Excelでの文字化け対策
