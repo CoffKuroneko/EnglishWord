@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ja" data-theme="{{ prefs.theme }}">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>設定 | My English Words</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+<main>
+
+    <!-- ヘッダー -->
+    <header class="app-header">
+        <h1>設定</h1>
+        <a href="{{ url_for('index') }}">戻る</a>
+    </header>
+
+    <!-- 設定フォーム -->
+    <section>
+        <form method="post"
+              class="stack"
+              id="settings-form">
+
+            <!-- テーマ -->
+            <label for="theme">テーマ</label>
+
+            <select id="theme" name="theme">
+                {% for v, l in [
+                    ('system', '端末設定'),
+                    ('light', 'ライト'),
+                    ('dark', 'ダーク')
+                ] %}
+
+                <option value="{{ v }}"
+                    {% if prefs.theme == v %}
+                    selected
+                    {% endif %}>
+                    {{ l }}
+                </option>
+
+                {% endfor %}
+            </select>
+
+            <!-- デフォルトの並び順 -->
+            <label for="sort">デフォルトの並び順</label>
+
+            <select id="sort" name="sort">
+                {% for v, l in [
+                    ('abc', 'ABC順'),
+                    ('new', '登録順（新しい順）'),
+                    ('old', '登録順（古い順）')
+                ] %}
+
+                <option value="{{ v }}"
+                    {% if prefs.sort == v %}
+                    selected
+                    {% endif %}>
+                    {{ l }}
+                </option>
+
+                {% endfor %}
+            </select>
+
+            <!-- デフォルトの習得状況 -->
+            <label for="status">デフォルトの習得状況</label>
+
+            <select id="status" name="status">
+
+                <option value="all">すべて</option>
+
+                {% for v, l in statuses.items() %}
+
+                <option value="{{ v }}"
+                    {% if prefs.status == v|string %}
+                    selected
+                    {% endif %}>
+                    {{ l }}
+                </option>
+
+                {% endfor %}
+            </select>
+
+            <!-- 1ページあたりの表示件数 -->
+            <label for="per_page">
+                1ページあたりの表示件数
+            </label>
+
+            <select id="per_page" name="per_page">
+                {% for v in ['50', '100', '300'] %}
+
+                <option value="{{ v }}"
+                    {% if prefs.per_page == v %}
+                    selected
+                    {% endif %}>
+                    {{ v }}件
+                </option>
+
+                {% endfor %}
+            </select>
+
+            <!-- 設定保存 -->
+            <button type="submit">
+                保存
+            </button>
+
+            <!-- 初期設定に戻す -->
+            <button type="submit"
+                    name="reset"
+                    value="1">
+                初期設定に戻す
+            </button>
+
+        </form>
+    </section>
+
+</main>
+
+<script>
+
+// テーマ変更時に即座にプレビューを反映
+document.getElementById('theme')
+    .addEventListener('change', function(event) {
+
+        document.documentElement.dataset.theme =
+            event.target.value;
+
+    });
+
+</script>
+
+</body>
+</html>

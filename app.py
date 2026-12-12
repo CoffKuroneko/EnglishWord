@@ -109,15 +109,45 @@ def back(**kwargs):
     ))
 
 
+DEFAULTS = {'theme': 'system', 'sort': 'abc', 'status': 'all', 'per_page': '100'}
+OPTIONS = {'theme': ('system', 'light', 'dark'), 'sort': ('abc', 'new', 'old'),
+           'status': ('all', '0', '1', '2'), 'per_page': ('50', '100', '300')}
+ORDER = {'abc': 'word COLLATE NOCASE, id', 'new': 'id DESC', 'old': 'id ASC'}
+
+
+def preferences():
+    return {k: v if (v := request.cookies.get('ew_' + k)) in OPTIONS[k] else default
+            for k, default in DEFAULTS.items()}
+
+
+@app.get('/settings')
+def settings():
+    return render_template('settings.html', prefs=preferences(), statuses=STATUS)
+
+
+@app.post('/settings')
+def save_settings():
+    reset = request.form.get('reset') == '1'
+    response = redirect(url_for('index'))
+    for k, default in DEFAULTS.items():
+        value = default if reset else request.form.get(k, default)
+        if value not in OPTIONS[k]:
+            value = default
+        response.set_cookie('ew_' + k, value, max_age=31536000,
+                            httponly=True, samesite='Lax', secure=request.is_secure)
+    return response
+
+
 @app.get('/')
 def index():
     q = request.args.get('q', '').strip()
-    status = request.args.get('status', 'all')
+    prefs = preferences()
+    status = request.args.get('status', prefs['status'])
     list_id = request.args.get('list_id', 'all')
     pos = request.args.get('pos', 'all')
 
     page = max(1, request.args.get('page', 1, type=int))
-    per_page = 300
+    per_page = int(prefs['per_page'])
 
     where = '''
         FROM words
@@ -169,7 +199,7 @@ def index():
 
         words = conn.execute(
             'SELECT * ' + where +
-            ' ORDER BY word COLLATE NOCASE, id'
+            ' ORDER BY ' + ORDER[prefs['sort']] +
             ' LIMIT ? OFFSET ?',
             (*params, per_page, offset)
         ).fetchall()
@@ -220,7 +250,8 @@ def index():
         page=page,
         per_page=per_page,
         total_pages=total_pages,
-        filtered_total=filtered_total
+        filtered_total=filtered_total,
+        prefs=prefs
     )
 
 

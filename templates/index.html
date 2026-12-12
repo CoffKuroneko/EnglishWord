@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja">
+<html lang="ja" data-theme="{{ prefs.theme }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport"
@@ -11,7 +11,7 @@
 
 <body>
 <main>
-    <h1>My English Words</h1>
+    <header class="app-header"><h1>My English Words</h1><a class="settings-link" href="{{ url_for('settings') }}">⚙ 設定</a></header>
 
     {% macro pos_fields(current='') %}
         <div class="list-options">
@@ -291,7 +291,7 @@
             </select>
 
             <button>検索</button>
-            <a href="{{url_for('index')}}">解除</a>
+            <a href="{{url_for('index', status='all')}}">解除</a>
         </form>
 
         <p class="muted">

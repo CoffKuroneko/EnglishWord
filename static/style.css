@@ -1,12 +1,140 @@
+/* ========================================
+   基本設定
+======================================== */
 
 * {
     box-sizing: border-box;
 }
 
+
+/* ========================================
+   ライトモード
+======================================== */
+
+:root {
+    color-scheme: light;
+
+    /* 基本カラー */
+    --bg: #f4f5f3;
+    --text: #26342e;
+    --panel: white;
+    --border: #e0e5e1;
+    --input: #ccd5cf;
+    --muted: #65736b;
+    --link: #35634e;
+
+    /* タグ */
+    --tag: #e8eef5;
+    --tagtext: #475569;
+
+    /* ページネーション */
+    --page: #e8eee7;
+    --pagetext: #435744;
+    --hover: #d6e2d5;
+
+    /* 未習得 */
+    --s0: #fbecec;
+    --t0: #963e42;
+
+    /* 曖昧 */
+    --s1: #fff3d9;
+    --t1: #805a17;
+
+    /* 習得 */
+    --s2: #e0f2e6;
+    --t2: #246844;
+}
+
+
+/* ========================================
+   ダークモード
+======================================== */
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    /* 基本カラー */
+    --bg: #181d1a;
+    --text: #e3ebe5;
+    --panel: #242c27;
+    --border: #3d4a41;
+    --input: #526157;
+    --muted: #b1c0b5;
+    --link: #a0d6b6;
+
+    /* タグ */
+    --tag: #344353;
+    --tagtext: #d0dbea;
+
+    /* ページネーション */
+    --page: #34463a;
+    --pagetext: #e0ebe2;
+    --hover: #485d4e;
+
+    /* 未習得 */
+    --s0: #512e32;
+    --t0: #ffc0c4;
+
+    /* 曖昧 */
+    --s1: #514322;
+    --t1: #ffe0a0;
+
+    /* 習得 */
+    --s2: #254b36;
+    --t2: #b4ebc8;
+}
+
+
+/* ========================================
+   端末のテーマ設定に合わせる
+======================================== */
+
+@media (prefers-color-scheme: dark) {
+
+    :root[data-theme="system"] {
+        color-scheme: dark;
+
+        /* 基本カラー */
+        --bg: #181d1a;
+        --text: #e3ebe5;
+        --panel: #242c27;
+        --border: #3d4a41;
+        --input: #526157;
+        --muted: #b1c0b5;
+        --link: #a0d6b6;
+
+        /* タグ */
+        --tag: #344353;
+        --tagtext: #d0dbea;
+
+        /* ページネーション */
+        --page: #34463a;
+        --pagetext: #e0ebe2;
+        --hover: #485d4e;
+
+        /* 未習得 */
+        --s0: #512e32;
+        --t0: #ffc0c4;
+
+        /* 曖昧 */
+        --s1: #514322;
+        --t1: #ffe0a0;
+
+        /* 習得 */
+        --s2: #254b36;
+        --t2: #b4ebc8;
+    }
+}
+
+
+/* ========================================
+   ページ全体のレイアウト
+======================================== */
+
 body {
     margin: 0;
-    background: #f4f5f3;
-    color: #26342e;
+    background: var(--bg);
+    color: var(--text);
     font-family: system-ui, sans-serif;
     line-height: 1.6;
 }
@@ -27,12 +155,17 @@ h2 {
 }
 
 section {
-    background: white;
-    border: 1px solid #e0e5e1;
+    background: var(--panel);
+    border: 1px solid var(--border);
     border-radius: 12px;
     padding: 16px;
     margin: 16px 0;
 }
+
+
+/* ========================================
+   習得状況の集計
+======================================== */
 
 .stats {
     display: grid;
@@ -52,20 +185,33 @@ section {
     font-size: 26px;
 }
 
+
+/* ========================================
+   習得状況別のカラー
+======================================== */
+
+/* 未習得 */
 .s0 {
-    background: #fbecec;
-    color: #963e42;
+    background: var(--s0);
+    color: var(--t0);
 }
 
+/* 曖昧 */
 .s1 {
-    background: #fff3d9;
-    color: #805a17;
+    background: var(--s1);
+    color: var(--t1);
 }
 
+/* 習得 */
 .s2 {
-    background: #e0f2e6;
-    color: #246844;
+    background: var(--s2);
+    color: var(--t2);
 }
+
+
+/* ========================================
+   フォーム・入力欄
+======================================== */
 
 .stack {
     display: grid;
@@ -77,7 +223,7 @@ textarea,
 select,
 button {
     font: inherit;
-    border: 1px solid #ccd5cf;
+    border: 1px solid var(--input);
     border-radius: 7px;
     padding: 9px;
     max-width: 100%;
@@ -92,10 +238,39 @@ button {
 }
 
 input,
+textarea,
+select {
+    background: var(--panel);
+    color: var(--text);
+}
+
+input,
 textarea {
     width: 100%;
-    background: white;
 }
+
+
+/* 習得状況のセレクトボックス */
+
+select.s0 {
+    background: var(--s0);
+    color: var(--t0);
+}
+
+select.s1 {
+    background: var(--s1);
+    color: var(--t1);
+}
+
+select.s2 {
+    background: var(--s2);
+    color: var(--t2);
+}
+
+
+/* ========================================
+   検索・絞り込み
+======================================== */
 
 .search {
     display: flex;
@@ -108,19 +283,33 @@ textarea {
     flex: 1 1 150px;
 }
 
-.search a {
-    color: #35634e;
+a {
+    color: var(--link);
 }
+
+
+/* ========================================
+   補足テキスト
+======================================== */
 
 .muted,
 .example,
 summary {
-    color: #65736b;
+    color: var(--muted);
     font-size: 14px;
 }
 
+.example {
+    white-space: pre-wrap;
+}
+
+
+/* ========================================
+   単語一覧
+======================================== */
+
 article {
-    border-top: 1px solid #e0e5e1;
+    border-top: 1px solid var(--border);
     padding: 14px 0;
 }
 
@@ -136,9 +325,10 @@ article {
     overflow-wrap: anywhere;
 }
 
-.example {
-    white-space: pre-wrap;
-}
+
+/* ========================================
+   編集・削除
+======================================== */
 
 details .stack {
     margin: 10px 0;
@@ -151,6 +341,11 @@ details .stack {
 summary {
     cursor: pointer;
 }
+
+
+/* ========================================
+   リスト・品詞の選択
+======================================== */
 
 .list-options label {
     display: inline-flex;
@@ -165,6 +360,11 @@ summary {
     margin: 0;
 }
 
+
+/* ========================================
+   リスト・品詞のタグ表示
+======================================== */
+
 .list-tags {
     display: flex;
     flex-wrap: wrap;
@@ -175,16 +375,17 @@ summary {
     display: inline-block;
     padding: 3px 10px;
     margin-top: 6px;
-    background: #e8eef5;
-    color: #475569;
+    background: var(--tag);
+    color: var(--tagtext);
     border-radius: 12px;
     font-size: 12px;
     text-decoration: none;
 }
 
-.search {
-    flex-wrap: wrap;
-}
+
+/* ========================================
+   音声読み上げ・発音記号
+======================================== */
 
 .speak {
     background: transparent;
@@ -196,16 +397,22 @@ summary {
 
 .phonetic {
     font-size: 0.9rem;
-    color: #888;
+    color: var(--muted);
     margin: 2px 0 4px;
 }
 
-/* 単語カード */
+
+/* ========================================
+   単語カード
+======================================== */
+
 .word-card {
     position: relative;
 }
 
+
 /* 習得状況を右上に固定 */
+
 .word-status {
     position: absolute;
     top: 12px;
@@ -219,7 +426,11 @@ summary {
     margin: 0;
 }
 
-/* 単語の折りたたみ */
+
+/* ========================================
+   単語の簡易・詳細表示
+======================================== */
+
 .word-details {
     margin: 0;
     padding: 0;
@@ -230,13 +441,14 @@ summary {
     cursor: pointer;
     padding: 8px 110px 8px 0;
     min-height: 40px;
-    box-sizing: border-box;
     font-size: 18px;
     font-weight: bold;
     overflow-wrap: anywhere;
 }
 
+
 /* 展開した詳細 */
+
 .word-content {
     padding-top: 12px;
 }
@@ -244,6 +456,11 @@ summary {
 .word-details[open] > summary {
     margin-bottom: 8px;
 }
+
+
+/* ========================================
+   ページネーション
+======================================== */
 
 .pagination {
     display: flex;
@@ -267,14 +484,20 @@ summary {
     text-decoration: none;
 }
 
+
+/* ページ移動ボタン */
+
 .pagination a {
-    background: #e8eee7;
-    color: #435744;
+    background: var(--page);
+    color: var(--pagetext);
 }
 
 .pagination a:hover {
-    background: #d6e2d5;
+    background: var(--hover);
 }
+
+
+/* 現在のページ */
 
 .pagination .current-page {
     background: #52765b;
@@ -282,9 +505,92 @@ summary {
     font-weight: bold;
 }
 
+
+/* ページ番号の表示 */
+
 .page-info {
     text-align: center;
-    color: #899489;
+    color: var(--muted);
     font-size: 13px;
     margin-bottom: 24px;
+}
+
+
+/* ========================================
+   ヘッダー・設定画面へのリンク
+======================================== */
+
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.settings-link {
+    white-space: nowrap;
+    text-decoration: none;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+}
+
+
+/* ========================================
+   区切り線
+======================================== */
+
+hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+}
+
+/* ========================================
+   チェックボックスのデザイン
+======================================== */
+
+.list-options input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    margin: 0;
+
+    background: var(--panel);
+    border: 1px solid var(--muted);
+    border-radius: 4px;
+
+    cursor: pointer;
+    position: relative;
+    flex-shrink: 0;
+}
+
+/* チェック済み */
+
+.list-options input[type="checkbox"]:checked {
+    background: var(--link);
+    border-color: var(--link);
+}
+
+/* チェックマーク */
+
+.list-options input[type="checkbox"]:checked::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 5px;
+    width: 4px;
+    height: 8px;
+    border: solid var(--panel);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+/* キーボード操作時のフォーカス */
+
+.list-options input[type="checkbox"]:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
 }
